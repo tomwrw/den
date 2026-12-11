@@ -144,6 +144,15 @@ for is in or below the scope where it is included.
 Only entity kinds work this way. A missing ordinary argument is left to the
 module system.
 
+A value a policy publishes with [`resolve`](/explanation/resolving-scopes/),
+such as `networks`, is not an entity kind. A class module
+`nixos = { networks, ... }:` receives it on a host where a policy binds it. On a
+host where nothing binds it, the argument falls to the module system, and
+evaluation fails with `attribute 'networks' missing`. To apply content only
+where the value is bound, take it on the aspect function instead:
+`den.aspects.foo = { networks, ... }: { nixos = …; }` receives it the same way
+and skips hosts where it isn't bound.
+
 ## Flake inputs and specialArgs
 
 A class module often needs something from outside the module system: a flake
